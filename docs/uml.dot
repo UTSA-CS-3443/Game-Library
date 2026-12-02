@@ -1,0 +1,62 @@
+digraph GameZ {
+  graph [fontname="Helvetica", fontsize=22, labelloc=t, label=<<B>GameZ — UML Class Diagram</B><BR/> >,         rankdir=TB, nodesep=0.6, ranksep=0.9, newrank=true, splines=spline, pad=0.4, bgcolor=white];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=10, color="#222222", arrowsize=0.9];
+  subgraph cluster_Models {
+    label=<Model  (org.example.gamez.Models)>; labeljust=l; labelloc=b; fontsize=12; style=solid; color="#888888";
+    Game [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD><B>Game</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- id : int<BR ALIGN="LEFT"/>- title : String<BR ALIGN="LEFT"/>- description : String<BR ALIGN="LEFT"/>- author : String<BR ALIGN="LEFT"/>- location : String<BR ALIGN="LEFT"/>- imagePath : String<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ Game()<BR ALIGN="LEFT"/>+ Game(title : String, description : String, author : String,<BR ALIGN="LEFT"/>        location : String, imagePath : String)<BR ALIGN="LEFT"/>+ getId() : int<BR ALIGN="LEFT"/>+ setId(id : int) : void<BR ALIGN="LEFT"/>+ getTitle() : String<BR ALIGN="LEFT"/>+ setTitle(title : String) : void<BR ALIGN="LEFT"/>+ getDescription() : String<BR ALIGN="LEFT"/>+ setDescription(description : String) : void<BR ALIGN="LEFT"/>+ getAuthor() : String<BR ALIGN="LEFT"/>+ setAuthor(author : String) : void<BR ALIGN="LEFT"/>+ getLocation() : String<BR ALIGN="LEFT"/>+ setLocation(location : String) : void<BR ALIGN="LEFT"/>+ getImagePath() : String<BR ALIGN="LEFT"/>+ setImagePath(imagePath : String) : void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_Services {
+    label=<Model: business logic  (org.example.gamez.Services)>; labeljust=l; labelloc=b; fontsize=12; style=solid; color="#888888";
+    GameService [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD><B>GameService</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- repository : GameRepository<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ GameService(repository : GameRepository)<BR ALIGN="LEFT"/>+ listGames() : List&lt;Game&gt;<BR ALIGN="LEFT"/>+ getGame(id : int) : Game<BR ALIGN="LEFT"/>+ addGame(game : Game) : Game<BR ALIGN="LEFT"/>+ updateGame(game : Game) : void<BR ALIGN="LEFT"/>+ deleteGame(id : int) : void<BR ALIGN="LEFT"/>+ launchGame(id : int) : void<BR ALIGN="LEFT"/>- validateGame(game : Game) : void<BR ALIGN="LEFT"/>- trimOrNull(value : String) : String<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_Repositories {
+    label=<Model: data access  (org.example.gamez.Repositories)>; labeljust=l; labelloc=b; fontsize=12; style=solid; color="#888888";
+    GameRepository [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD><B>GameRepository</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- database : Connection<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ GameRepository()<BR ALIGN="LEFT"/>+ findAll() : List&lt;Game&gt;<BR ALIGN="LEFT"/>+ findById(id : int) : Optional&lt;Game&gt;<BR ALIGN="LEFT"/>+ insert(game : Game) : int<BR ALIGN="LEFT"/>+ update(game : Game) : boolean<BR ALIGN="LEFT"/>+ delete(id : int) : boolean<BR ALIGN="LEFT"/>- mapRow(row : ResultSet) : Game<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_Infrastructure {
+    label=<org.example.gamez.Infrastructure>; labeljust=l; labelloc=b; fontsize=12; style=solid; color="#888888";
+    Database [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD><B><I>Database</I></B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><U>- connection : Connection</U><BR ALIGN="LEFT"/><U>- url : String</U><BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><U>+ getConnection() : Connection</U><BR ALIGN="LEFT"/><U>+ setUrl(newUrl : String) : void</U><BR ALIGN="LEFT"/><U>+ migrate() : void</U><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_Controllers {
+    label=<Controller  (org.example.gamez.Controllers)>; labeljust=l; labelloc=b; fontsize=12; style=solid; color="#888888";
+    HomeController [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD><B>HomeController</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><U>- DEFAULT_SUBTITLE : String</U><BR ALIGN="LEFT"/>- subtitleLabel : Label<BR ALIGN="LEFT"/>- libraryList : VBox<BR ALIGN="LEFT"/>- cardTitleLabel : Label<BR ALIGN="LEFT"/>- imageFrame : StackPane<BR ALIGN="LEFT"/>- coverImage : ImageView<BR ALIGN="LEFT"/>- playButton : Button<BR ALIGN="LEFT"/>- exitButton : Button<BR ALIGN="LEFT"/>- updateButton : Button<BR ALIGN="LEFT"/>- deleteButton : Button<BR ALIGN="LEFT"/>- deleteOverlay : StackPane<BR ALIGN="LEFT"/>- deleteMessageLabel : Label<BR ALIGN="LEFT"/>- service : GameService<BR ALIGN="LEFT"/>- libraryGroup : ToggleGroup<BR ALIGN="LEFT"/>- selected : Game<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- initialize() : void<BR ALIGN="LEFT"/>+ select(gameId : int) : void<BR ALIGN="LEFT"/>- loadLibrary() : void<BR ALIGN="LEFT"/>- showEmpty() : void<BR ALIGN="LEFT"/>- showSelected() : void<BR ALIGN="LEFT"/>- setCover(path : String) : void<BR ALIGN="LEFT"/><U>- coverViewport(image : Image, width : double, height : double) : Rectangle2D</U><BR ALIGN="LEFT"/>- setSubtitle(text : String, error : boolean) : void<BR ALIGN="LEFT"/><U>- show(node : Node, visible : boolean) : void</U><BR ALIGN="LEFT"/>- onPlay() : void<BR ALIGN="LEFT"/>- onExit() : void<BR ALIGN="LEFT"/>- onAdd() : void<BR ALIGN="LEFT"/>- onUpdate() : void<BR ALIGN="LEFT"/>- onDelete() : void<BR ALIGN="LEFT"/>- onCancelDelete() : void<BR ALIGN="LEFT"/>- onConfirmDelete() : void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    EditController [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD><B>EditController</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- titleLabel : Label<BR ALIGN="LEFT"/>- subtitleLabel : Label<BR ALIGN="LEFT"/>- titleField : TextField<BR ALIGN="LEFT"/>- descriptionField : TextField<BR ALIGN="LEFT"/>- authorField : TextField<BR ALIGN="LEFT"/>- errorLabel : Label<BR ALIGN="LEFT"/>- submitButton : Button<BR ALIGN="LEFT"/>- selectedLocation : TextField<BR ALIGN="LEFT"/>- selectedImage : TextField<BR ALIGN="LEFT"/>- service : GameService<BR ALIGN="LEFT"/>- game : Game<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ setGame(game : Game) : void<BR ALIGN="LEFT"/>- onSubmit() : void<BR ALIGN="LEFT"/>- onBack() : void<BR ALIGN="LEFT"/>- onBrowseLocation() : void<BR ALIGN="LEFT"/>- onBrowseImage() : void<BR ALIGN="LEFT"/>- browse(pathLabel : TextField, title : String,<BR ALIGN="LEFT"/>        defaultFolder : String, filter : ExtensionFilter) : void<BR ALIGN="LEFT"/>- backToLibrary(gameId : int) : void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    GameController [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD><B>GameController</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">- gameService : GameService<BR ALIGN="LEFT"/>- scanner : Scanner<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ GameController(gameService : GameService, scanner : Scanner)<BR ALIGN="LEFT"/>+ run() : void<BR ALIGN="LEFT"/>- printMenu() : void<BR ALIGN="LEFT"/>- readInt(prompt : String) : int<BR ALIGN="LEFT"/>- readRequired(prompt : String) : String<BR ALIGN="LEFT"/>- readOptional(prompt : String, currentValue : String) : String<BR ALIGN="LEFT"/>- listGames() : void<BR ALIGN="LEFT"/>- viewGame() : void<BR ALIGN="LEFT"/>- printGame(game : Game) : void<BR ALIGN="LEFT"/>- addGame() : void<BR ALIGN="LEFT"/>- updateGame() : void<BR ALIGN="LEFT"/>- deleteGame() : void<BR ALIGN="LEFT"/>- launchGame() : void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_Views {
+    label=<View  (resources/org/example/gamez/views)>; labeljust=l; labelloc=b; fontsize=12; style=solid; color="#888888";
+    home [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD>«FXML view»<BR/><B>home.fxml</B></TD></TR></TABLE>>];
+    edit [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD>«FXML view»<BR/><B>edit.fxml</B></TD></TR></TABLE>>];
+  }
+  subgraph cluster_Entrypoints {
+    label=<org.example.gamez.Entrypoints>; labeljust=l; labelloc=b; fontsize=12; style=solid; color="#888888";
+    GUIApplication [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD><B>GUIApplication</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><U>- BASE : String</U><BR ALIGN="LEFT"/><U>- FONTS : String[]</U><BR ALIGN="LEFT"/><U>- stage : Stage</U><BR ALIGN="LEFT"/><U>- service : GameService</U><BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+ start(primaryStage : Stage) : void<BR ALIGN="LEFT"/><U>+ getService() : GameService</U><BR ALIGN="LEFT"/><U>+ getStage() : Stage</U><BR ALIGN="LEFT"/><U>+ navigate&lt;T&gt;(view : String) : T</U><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    ConsoleApplication [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD><B>ConsoleApplication</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"> </TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT"><U>+ main(args : String[]) : void</U><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_javafx {
+    label=<javafx.application>; labeljust=l; labelloc=b; fontsize=12; style=solid; color="#888888";
+    Application [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="5" BGCOLOR="white"><TR><TD>«JavaFX»<BR/><B><I>Application</I></B></TD></TR></TABLE>>];
+  }
+  Application -> GUIApplication [dir=back, arrowtail=onormal, arrowsize=1.2];
+  GUIApplication -> GameService [arrowhead=vee, headlabel=<1>, labeldistance=1.6, labelangle=-30];
+  GUIApplication -> home [style=dashed, arrowhead=vee, label=<«loads»>];
+  ConsoleApplication -> GameController [style=dashed, arrowhead=vee, label=<«create»>];
+  ConsoleApplication -> Database [style=dashed, arrowhead=vee, label=<«use»>];
+  home -> HomeController [style=dashed, arrowhead=vee, label=<«fx:controller»>];
+  edit -> EditController [style=dashed, arrowhead=vee, label=<«fx:controller»>];
+  HomeController -> GameService [arrowhead=vee, headlabel=<1>, labeldistance=1.6, labelangle=-30];
+  EditController -> GameService [arrowhead=vee, headlabel=<1>, labeldistance=1.6, labelangle=-30];
+  GameController -> GameService [arrowhead=vee, headlabel=<1>, labeldistance=1.6, labelangle=-30];
+  HomeController -> EditController [style=dashed, arrowhead=vee, label=<«navigates»>];
+  HomeController -> Game [arrowhead=vee, label=<selected>, headlabel=<0..1>, labeldistance=1.6, labelangle=-30];
+  EditController -> Game [arrowhead=vee, label=<game>, headlabel=<0..1>, labeldistance=1.6, labelangle=-30];
+  GameController -> Game [style=dashed, arrowhead=vee, label=<«use»>];
+  GameService -> GameRepository [arrowhead=vee, headlabel=<1>, labeldistance=1.6, labelangle=-30];
+  GameService -> Game [style=dashed, arrowhead=vee, label=<«use»>];
+  GameRepository -> Game [style=dashed, arrowhead=vee, label=<«create»>];
+  GameRepository -> Database [style=dashed, arrowhead=vee, label=<«use»>];
+  {rank=same; home; edit;}
+  {rank=same; HomeController; EditController; GameController;}
+  {rank=same; GameService;}
+}
