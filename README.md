@@ -8,7 +8,7 @@ GameZ is a desktop game library and launcher built with JavaFX. Users can browse
 
 ---
 
-## Planned features
+## Features
 
 - **Library view.** Browse every game in your collection.
 - **Add game.** Register a new game with its title, description, author, install location and cover image.
@@ -18,150 +18,7 @@ GameZ is a desktop game library and launcher built with JavaFX. Users can browse
 
 The Figma prototype shows the navigation between these screens, using "Game 2" as the selected game.
 
-## Status
-
-Step 0 is complete. The `Game` model, the `games` table and the stubbed `GameRepository` / `GameService` contracts are in place. The repository, service and console layers are next.
-
 ---
-
-## Roadmap: console prototype
-
-**Goal:** all five features working end to end from the terminal (`./gradlew consoleApplication`), using the real Models → Repositories → Services → Controllers layers. The JavaFX GUI comes later and reuses the same services, so only the controller layer will change.
-
-**Out of scope for now:** JavaFX screens and cover images (store `imagePath`, but don't display it).
-
-### Who owns what
-
-| Person | Layer | Packages |
-|---|---|---|
-| **Nazarii** | Project lead: scaffolding, infrastructure, conventions, unblocking others | `Infrastructure/`, `Models/`, `build.gradle.kts`, `module-info.java` |
-| **Jaxon** | Persistence | `Repositories/` |
-| **Luke** | Business logic | `Services/` |
-| **Zander** | Console input/output | `Controllers/`, `Entrypoints/ConsoleApplication` |
-
-Each person owns their layer and its tests. Nazarii reviews pull requests and helps whoever is blocked.
-
-### Shared contracts
-
-These signatures let everyone work in parallel. Nazarii commits them as stubs first (step 0), and then each owner fills in the body. If a signature needs to change, agree on it in the team chat before changing it, because the layer above you depends on it.
-
-```java
-// Models/Game.java (Nazarii)
-public class Game {
-    int id; String title; String description; String author; String location; String imagePath;
-    // getters + setters for all fields, a no-arg constructor,
-    // and Game(String title, String description, String author, String location, String imagePath)
-}
-
-// Repositories/GameRepository.java (Jaxon)
-public class GameRepository {
-    List<Game> findAll() throws SQLException;
-    Optional<Game> findById(int id) throws SQLException;
-    int insert(Game game) throws SQLException;       // returns the generated id
-    boolean update(Game game) throws SQLException;   // false if no row had that id
-    boolean delete(int id) throws SQLException;      // false if no row had that id
-}
-
-// Services/GameService.java (Luke)
-public class GameService {
-    GameService(GameRepository repository);
-    List<Game> listGames();
-    Game getGame(int id);                 // IllegalArgumentException if not found
-    Game addGame(Game game);              // validates, returns the game with its new id
-    void updateGame(Game game);           // validates; IllegalArgumentException if not found
-    void deleteGame(int id);              // IllegalArgumentException if not found
-    void launchGame(int id);              // IllegalStateException if the file is missing or can't be opened
-}
-```
-
-**Error convention:** the repository throws `SQLException`. The service wraps it in a `RuntimeException` and throws `IllegalArgumentException` / `IllegalStateException` with a message a user can read. The controller catches these and prints `e.getMessage()`, so the app never crashes on bad input.
-
-### Step 0: Unblock everyone (Nazarii, first)
-
-| # | Task | Status |
-|---|---|---|
-| N.0 | Scaffold the project, set up the package structure and Gradle build | ✅ Done |
-| N.1 | Add the SQLite `Database` connection and the migration runner | ✅ Done |
-| N.2 | Write the architecture conventions and this plan | ✅ Done |
-| N.3 | **Finalize the `Game` model.** Change `id` to `int`, add the `setId` and `imagePath` getter/setter and both constructors, and remove the unused `Date` import. | ✅ Done |
-| N.4 | **Write the `games` migration**: `id INTEGER PRIMARY KEY AUTOINCREMENT`, `title TEXT NOT NULL`, `description TEXT`, `author TEXT`, `location TEXT NOT NULL`, `image_path TEXT`. Remove the placeholder `test` table. | ✅ Done |
-| N.5 | **Commit stubs for the shared contracts** (method bodies `throw new UnsupportedOperationException()`) so everyone compiles against the same API. | ✅ Done |
-| N.6 | **Enable terminal input**: add `standardInput = System.in` to the `consoleApplication` task, otherwise `Scanner` gets no input. | ✅ Done |
-| N.7 | **Make the database URL configurable** (for example `Database.setUrl(String)`) so tests can use a temporary database instead of `data/gamez.db`. | ✅ Done |
-
-Step 0 is done: Jaxon, Luke and Zander can start.
-
-### Jaxon: Repository layer
-
-| # | Task | Depends on |
-|---|---|---|
-| J.1 | Remove the stray `PieChart` import from `GameRepository` | |
-| J.2 | Add a private `mapRow(ResultSet)` helper that turns a row into a `Game` | N.3, N.4 |
-| J.3 | Implement `findAll()` and `findById(int)` | J.2 |
-| J.4 | Implement `insert(Game)` and return the generated id (`Statement.RETURN_GENERATED_KEYS`) | N.4 |
-| J.5 | Implement `update(Game)` and `delete(int)`, returning `false` when no row was affected | N.4 |
-| J.6 | Write JUnit tests: an insert → find → update → delete round-trip on a temporary database | J.3–J.5, N.7 |
-
-**Rules:** use `PreparedStatement` for every query (never build SQL by joining strings), and put all SQL in this package only.
-
-### Luke: Service layer
-
-| # | Task | Depends on |
-|---|---|---|
-| L.1 | Add a constructor that takes a `GameRepository`, so tests can pass in a fake | N.5 |
-| L.2 | Implement `listGames()` and `getGame(int)` | N.5 |
-| L.3 | Implement `addGame` and `updateGame` with validation: title and location are required and not blank; trim the text fields | L.2 |
-| L.4 | Implement `deleteGame(int)` with a not-found check | L.2 |
-| L.5 | Implement `launchGame(int)`: check that `location` exists, then open it with `Desktop.getDesktop().open(file)` (add `requires java.desktop;` to `module-info.java`, coordinating with Nazarii) or `ProcessBuilder` | L.2 |
-| L.6 | Write JUnit tests for validation and not-found cases, using a fake or in-memory `GameRepository` | L.3, L.4 |
-
-You can build and test against a hand-written fake repository before Jaxon's real one is finished.
-
-### Zander: Console layer
-
-| # | Task | Depends on |
-|---|---|---|
-| Z.1 | Create `Controllers/ConsoleGameController`. It takes a `GameService` and a `Scanner` and has a `run()` method with the main menu loop: `1` list, `2` view details, `3` add, `4` update, `5` delete, `6` launch, `0` exit | N.5, N.6 |
-| Z.2 | Write input helpers such as `readInt(prompt)`, `readRequired(prompt)` and `readOptional(prompt, currentValue)` that re-prompt on invalid input instead of crashing | Z.1 |
-| Z.3 | **List and view:** print a table of id and title for all games, and all fields for the selected one | Z.1 |
-| Z.4 | **Add and update:** prompt for each field; when updating, pressing Enter keeps the current value | Z.2 |
-| Z.5 | **Delete and launch:** ask "Are you sure? (y/n)" before deleting, and show a success or error message after each action | Z.2 |
-| Z.6 | Wire it up in `ConsoleApplication`: run `Database.migrate()`, build repository → service → controller, then call `run()` | Z.1 |
-
-**Rules:** the controller only calls `GameService`, never the repository or SQL. Catch service exceptions and print `e.getMessage()`. Until Luke's service works, you can test with a fake service that returns hard-coded games.
-
-### Integration and demo (everyone)
-
-| # | Task | Owner |
-|---|---|---|
-| I.1 | Merge all layers, then run `./gradlew consoleApplication` on a fresh database and work through all five features | Nazarii (with whole team) |
-| I.2 | Fix any integration bugs, with each owner fixing their own layer | Everyone |
-| I.3 | Update the README Status section and record a short demo | Nazarii |
-
-### Timeline
-
-```
-Step 0   Nazarii: N.3–N.6 (model, migration, contract stubs, stdin)   ← everyone waits on this
-   │
-   ├── Jaxon:  J.1–J.5 ─────────► J.6 (needs N.7)
-   ├── Luke:   L.1–L.5 (fake repo) ─► L.6
-   └── Zander: Z.1–Z.5 (fake service) ─► Z.6
-   │
-Integration: swap the fakes for the real classes → I.1–I.3
-```
-
-### Working rules
-
-- One branch per task, for example `jaxon/repository-crud`. Open a pull request into `main`, and Nazarii reviews it.
-- Don't edit another person's package without telling them. If you're blocked, ask Nazarii.
-- Keep `main` building: `./gradlew build` must pass before you merge.
-
-### Definition of done
-
-- `./gradlew consoleApplication` on a fresh clone creates the database and opens the menu.
-- All five features work, and invalid input never crashes the app.
-- No SQL outside `Repositories/`, and no business logic in `Controllers/` or `Models/`.
-- `./gradlew test` passes.
 
 ## Design notes
 
@@ -246,22 +103,46 @@ FXML views live in `src/main/resources/org/example/gamez/views/`.
 
 ## Project structure
 
-```
-GameZ/
+```text
+Game-Library/
 ├── data/
-│   └── gamez.db                  # SQLite database
-├── src/main/java/
-│   ├── module-info.java
-│   └── org/example/gamez/
-│       ├── Controllers/
-│       ├── Entrypoints/
-│       ├── Infrastructure/
-│       ├── Models/
-│       ├── Repositories/
-│       └── Services/
-├── src/main/resources/org/example/gamez/views/   # FXML views
+│   ├── games/                     # Game executables
+│   ├── images/                    # Game cover images
+│   └── gamez.db                   # SQLite database
+├── gradle/                        # Gradle wrapper files
+├── src/
+│   └── main/
+│       ├── java/
+│       │   ├── org/example/gamez/
+│       │   │   ├── Controllers/
+│       │   │   │   ├── EditController.java
+│       │   │   │   ├── GameController.java
+│       │   │   │   └── HomeController.java
+│       │   │   ├── Entrypoints/
+│       │   │   │   ├── ConsoleApplication.java
+│       │   │   │   └── GUIApplication.java
+│       │   │   ├── Infrastructure/
+│       │   │   │   └── Database.java
+│       │   │   ├── Models/
+│       │   │   │   └── Game.java
+│       │   │   ├── Repositories/
+│       │   │   │   └── GameRepository.java
+│       │   │   └── Services/
+│       │   │       └── GameService.java
+│       │   └── module-info.java
+│       └── resources/
+│           └── org/example/gamez/views/  # FXML views
 └── build.gradle.kts
 ```
+
+## Known issues
+
+- The included game executables are designed for Windows and may not run natively on macOS or Linux.
+- Windows Smart App Control or other security software may prevent unsigned game executables from launching.
+- Windows ARM64 systems may encounter compatibility issues with JavaFX dependencies.
+- Games whose executable files have been moved or deleted cannot be launched until their file locations are updated in the library.
+
+---
 
 ## Tech stack
 
