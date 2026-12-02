@@ -27,12 +27,12 @@ public class GameService {
 
     /**
      * @return a list of all games
+     * @throws RuntimeException if the database can't be read
      */
     public List<Game> listGames() {
 
         try {
 
-            // Call Repository
             return repository.findAll();
 
         } catch (SQLException e) {
@@ -41,19 +41,19 @@ public class GameService {
     }
 
     /**
-     * @return Game with correct id
+     * @param id the game's id
+     * @return the game with that id
      * @throws IllegalArgumentException if not found
      */
     public Game getGame(int id) {
 
         try {
 
-            // Call on repository
             Optional<Game> game = repository.findById(id);
+            // Turn "no row" into an error message the user can read
             if (game.isEmpty()) {
                 throw new IllegalArgumentException("Game with id " + id + " not found");
             }
-            // Return the contents of the game
             return game.get();
         } catch (SQLException e) {
             throw new RuntimeException("Could not load game " + id, e);
@@ -61,15 +61,17 @@ public class GameService {
     }
 
     /**
-     * Validates the game and saves it.
-     * @return the game with its new id
+     * Validates the game and saves it as a new entry.
+     *
+     * @param game the game to add; its text fields are trimmed
+     * @return the same game with its new id set
+     * @throws IllegalArgumentException if the title or location is blank
      */
     public Game addGame(Game game) {
 
-        // Check if game has correct information
+        // Trim fields and reject a missing title or location before touching the database
         validateGame(game);
 
-        // Try to add game
         try {
             game.setId(repository.insert(game));
         } catch (SQLException e) {
@@ -80,16 +82,18 @@ public class GameService {
     }
 
     /**
+     * Validates the game and saves changes to the existing entry with the same id.
+     *
+     * @param game the game with its updated fields and existing id
      * @throws IllegalArgumentException if invalid or not found
      */
     public void updateGame(Game game) {
 
-        // Check if game has correct information
         validateGame(game);
 
-        // Try to update game
         try {
-            if (!repository.update(game)) {  // Checking if false
+            // update() returns false when no row has this game's id
+            if (!repository.update(game)) {
                 throw new IllegalArgumentException("Game with id " + game.getId() + " not found");
             }
         } catch (SQLException e) {
@@ -98,12 +102,16 @@ public class GameService {
     }
 
     /**
+     * Removes a game from the library. The game's files on disk are not touched.
+     *
+     * @param id the id of the game to remove
      * @throws IllegalArgumentException if not found
      */
     public void deleteGame(int id) {
 
         try {
-            if (!repository.delete(id)) {  // Checking if false
+            // delete() returns false when no row has this id
+            if (!repository.delete(id)) {
                 throw new IllegalArgumentException("Game with id " + id + " not found");
             }
         } catch (SQLException e) {
@@ -112,6 +120,12 @@ public class GameService {
     }
 
     /**
+     * Starts the game's file. On macOS the file is handed to the {@code open}
+     * command (which picks the app for that file type); on other systems
+     * (Windows) the file itself is run as a program.
+     *
+     * @param id the id of the game to launch
+     * @throws IllegalArgumentException if no game has that id
      * @throws IllegalStateException if the file is missing or can't be opened
      */
     public void launchGame(int id) {

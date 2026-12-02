@@ -9,19 +9,36 @@ import java.util.List;
 import java.util.Scanner;
 
 
+/**
+ * Controller for the console version of GameZ (started by {@code ./gradlew consoleApplication}).
+ * Shows a numbered menu, reads the user's input and calls {@link GameService}
+ * for every action. It never touches the database directly.
+ * Errors from the service are caught and printed, so bad input never crashes the app.
+ */
 public class GameController {
 
 
+    /** Business logic for games; all reads and writes go through it. */
     private final GameService gameService;
+
+    /** Source of user input (System.in when run from the console). */
     private final Scanner scanner;
 
 
+    /**
+     * @param gameService the service used for every action
+     * @param scanner     where user input is read from
+     */
     public GameController(GameService gameService, Scanner scanner) {
         this.gameService = gameService;
         this.scanner = scanner;
     }
 
 
+    /**
+     * Main menu loop. Shows the menu, runs the chosen action and repeats
+     * until the user picks 0 (Exit).
+     */
     public void run() {
         boolean running = true;
 
@@ -48,12 +65,14 @@ public class GameController {
                     default -> System.out.println("Invalid option. Please choose 0-6.");
                 }
             } catch (Exception e) {
+                // Show the service's message (e.g. "Game with id 9 not found") and keep running
                 System.out.println("Error: " + e.getMessage());
             }
         }
     }
 
 
+    /** Prints the list of menu options. */
     private void printMenu() {
         System.out.println();
         System.out.println("===== GAME LIBRARY =====");
@@ -68,6 +87,12 @@ public class GameController {
     }
 
 
+    /**
+     * Asks for a whole number, re-prompting until the input is valid.
+     *
+     * @param prompt text shown before the input
+     * @return the number the user typed
+     */
     private int readInt(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -83,6 +108,12 @@ public class GameController {
     }
 
 
+    /**
+     * Asks for text that can't be left empty, re-prompting until something is typed.
+     *
+     * @param prompt text shown before the input
+     * @return the trimmed text
+     */
     private String readRequired(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -99,6 +130,14 @@ public class GameController {
     }
 
 
+    /**
+     * Asks for a new value while showing the current one. Pressing Enter keeps
+     * the current value (used when updating a game).
+     *
+     * @param prompt       name of the field
+     * @param currentValue the value kept if nothing is typed
+     * @return the new value, or currentValue if the input was empty
+     */
     private String readOptional(String prompt, String currentValue) {
         System.out.print(prompt + " [" + currentValue + "]: ");
         String input = scanner.nextLine().trim();
@@ -113,6 +152,7 @@ public class GameController {
     }
 
 
+    /** Menu option 1: prints the id and title of every game. */
     private void listGames() {
         List<Game> games = gameService.listGames();
 
@@ -135,6 +175,7 @@ public class GameController {
     }
 
 
+    /** Menu option 2: asks for an id and prints all of that game's details. */
     private void viewGame() {
         int id = readInt("Enter game ID: ");
 
@@ -146,6 +187,11 @@ public class GameController {
     }
 
 
+    /**
+     * Prints every field of a game, one per line.
+     *
+     * @param game the game to print
+     */
     private void printGame(Game game) {
         System.out.println();
         System.out.println("ID:          " + game.getId());
@@ -157,6 +203,7 @@ public class GameController {
     }
 
 
+    /** Menu option 3: asks for each field, saves the new game and prints its id. */
     private void addGame() {
         String title = readRequired("Title: ");
         String description = readRequired("Description: ");
@@ -183,6 +230,10 @@ public class GameController {
     }
 
 
+    /**
+     * Menu option 4: loads a game by id, asks for each field (Enter keeps the
+     * current value) and saves the changes.
+     */
     private void updateGame() {
         int id = readInt("Enter game ID to update: ");
 
@@ -227,6 +278,7 @@ public class GameController {
     }
 
 
+    /** Menu option 5: deletes a game by id after the user confirms with "y". */
     private void deleteGame() {
         int id = readInt("Enter game ID to delete: ");
 
@@ -252,6 +304,7 @@ public class GameController {
     }
 
 
+    /** Menu option 6: launches a game's file by id. */
     private void launchGame() {
         int id = readInt("Enter game ID to launch: ");
 
